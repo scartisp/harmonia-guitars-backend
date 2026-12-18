@@ -61,6 +61,8 @@ describe('POST /api/schedules', () => {
         ['an outside image url', { img: 'https://evil.example/x.png' }],
         ['a goal without a title', { goals: [{ target: '2027-01-01' }] }],
         ['a goal date that is not YYYY-MM-DD', { goals: [{ title: 'x', target: 'next week' }] }],
+        ['publishing with no practice time', { days: [{ day: 'mon', items: [] }] }],
+        ['publishing with only zero-minute items', { days: [{ day: 'mon', items: [{ ...techniqueItem, minutes: 0 }] }] }],
     ])('rejects %s', async (_, fields) => {
         const res = await create(fields);
         expect(res.status).toBe(400);
@@ -96,6 +98,22 @@ describe('PATCH /api/schedules/:id', () => {
             .send({ days: [{ day: 'fri', items: [{ ...techniqueItem, minutes: 25 }] }], published: false });
         expect(res.status).toBe(200);
         expect(res.body).toMatchObject({ totalMinutes: 25, genres: [], published: false, title: 'My week' });
+    });
+
+    test('keeps a published schedule from being emptied, but allows it once unpublished', async () => {
+        const created = await create();
+        const url = `/api/schedules/${created.body._id}`;
+        const token = created.body.editToken;
+        const empty = { days: [{ day: 'mon', items: [] }] };
+        expect((await request(app).patch(url).set('x-edit-token', token).send(empty)).status).toBe(400);
+        expect((await request(app).patch(url).set('x-edit-token', token).send({ ...empty, published: false })).status).toBe(200);
+        expect((await request(app).patch(url).set('x-edit-token', token).send({ published: true })).status).toBe(400);
+    });
+
+    test('an empty draft can be saved unpublished', async () => {
+        const res = await create({ days: [], published: false });
+        expect(res.status).toBe(200);
+        expect(res.body.totalMinutes).toBe(0);
     });
 
     test('refuses a missing or wrong token', async () => {

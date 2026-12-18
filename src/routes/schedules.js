@@ -7,6 +7,10 @@ const { removeImage } = require('../utils/imageStore');
 const { reviewSchema, addReview } = require('../utils/reviews');
 const { postScheduleSchema, patchScheduleSchema } = require('../validation/scheduleSchemas');
 
+const EMPTY_PUBLISH_MESSAGE = 'a schedule needs some practice time before it can be published';
+
+const minutesIn = days => (days ?? []).flatMap(d => d.items).reduce((sum, item) => sum + (item.minutes || 0), 0);
+
 const tokensMatch = (a, b) => {
     if (typeof a !== 'string' || typeof b !== 'string') return false;
     const bufA = Buffer.from(a);
@@ -49,6 +53,7 @@ const createSchedulesRouter = () => {
     router.post('/', async (req, res) => {
         const result = postScheduleSchema.validate(req.body);
         if (result.error) return res.status(400).send(result.error.details[0].message);
+        if (result.value.published && minutesIn(result.value.days) === 0) return res.status(400).send(EMPTY_PUBLISH_MESSAGE);
 
         const editToken = crypto.randomBytes(24).toString('hex');
         const schedule = await Schedule.create({ ...result.value, editToken });
@@ -65,6 +70,7 @@ const createSchedulesRouter = () => {
 
         const oldImg = schedule.img;
         schedule.set(result.value);
+        if (schedule.published && minutesIn(schedule.days) === 0) return res.status(400).send(EMPTY_PUBLISH_MESSAGE);
         await schedule.save();
         if (result.value.img && result.value.img !== oldImg) await removeImage(oldImg);
         res.send(schedule);
