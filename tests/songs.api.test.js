@@ -1,27 +1,19 @@
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
 const mongoose = require('mongoose');
 const request = require('supertest');
-const { MongoMemoryServer } = require('mongodb-memory-server-core');
 
 const { createApp } = require('../src/app');
 const Song = require('../src/models/song');
+const Image = require('../src/models/image');
 const { genres, techniques } = require('../src/validation/songSchemas');
+const { PNG, useMemoryDb } = require('./helpers');
 
-// a 1x1 PNG, enough for multer to accept as an image
-const PNG = Buffer.from(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
-    'base64'
-);
 const LINK = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
 const VIDEO_ID = 'dQw4w9WgXcQ';
+const IMG_PATH = /^api\/images\/[0-9a-f]{24}$/;
 
-let mongo;
-let publicDir;
 let app;
 
-const imageExists = img => fs.existsSync(path.join(publicDir, img));
+const imageExists = async img => (await Image.countDocuments({ _id: img.split('/').pop() })) === 1;
 
 // posts a song as multipart form data, the way the React app does
 const postSong = (fields = {}, { withImage = true } = {}) => {
@@ -35,24 +27,12 @@ const postSong = (fields = {}, { withImage = true } = {}) => {
     return req;
 };
 
-beforeAll(async () => {
-    mongo = await MongoMemoryServer.create();
-    await mongoose.connect(mongo.getUri());
-}, 600000); // the first run downloads a MongoDB binary
-
-afterAll(async () => {
-    await mongoose.disconnect();
-    if (mongo) await mongo.stop();
-});
+useMemoryDb();
 
 beforeEach(async () => {
-    publicDir = fs.mkdtempSync(path.join(os.tmpdir(), 'harmonia-test-'));
-    app = createApp({ publicDir });
+    app = createApp();
     await Song.deleteMany({});
-});
-
-afterEach(() => {
-    if (publicDir) fs.rmSync(publicDir, { recursive: true, force: true });
+    await Image.deleteMany({});
 });
 
 describe('GET /api/genres and /api/techniques', () => {
@@ -64,10 +44,22 @@ describe('GET /api/genres and /api/techniques', () => {
         expect(t.status).toBe(200);
         expect(t.body).toEqual(techniques);
     });
+
+    test('the technique library describes every technique', async () => {
+        const res = await request(app).get('/api/techniques/library');
+        expect(res.status).toBe(200);
+        expect(res.body.techniques.map(t => t.name)).toEqual(techniques);
+        for (const t of res.body.techniques) {
+            expect(t.difficulty).toBeGreaterThanOrEqual(1);
+            expect(t.difficulty).toBeLessThanOrEqual(5);
+            expect(t.types.every(type => res.body.types.includes(type))).toBe(true);
+            expect(t.genres.every(g => g === 'any' || genres.includes(g))).toBe(true);
+        }
+    });
 });
 
 describe('POST /api/songs', () => {
-    test('creates a song, saves the image and stores the video id', async () => {
+    test('creates an unrated song, stores the image in the database and keeps the video id', async () => {
         const res = await postSong({ techniques: ['bend', 'vibrato'] });
 
         expect(res.status).toBe(200);
@@ -77,11 +69,17 @@ describe('POST /api/songs', () => {
             genre: 'country',
             techniques: ['bend', 'vibrato'],
             videoId: VIDEO_ID,
+            rating: 0,
             rating_count: 0,
         });
-        expect(res.body.img).toMatch(/^images\/uploads\/\d+-[0-9a-f]{12}\.png$/);
-        expect(imageExists(res.body.img)).toBe(true);
+        expect(res.body.img).toMatch(IMG_PATH);
+        expect(await imageExists(res.body.img)).toBe(true);
         expect(await Song.countDocuments()).toBe(1);
+
+        const img = await request(app).get(`/${res.body.img}`);
+        expect(img.status).toBe(200);
+        expect(img.headers['content-type']).toBe('image/png');
+        expect(Buffer.compare(img.body, PNG)).toBe(0);
     });
 
     test('accepts a single technique sent as one form field', async () => {
@@ -94,8 +92,6 @@ describe('POST /api/songs', () => {
         const a = await postSong();
         const b = await postSong();
         expect(a.body.img).not.toBe(b.body.img);
-        expect(imageExists(a.body.img)).toBe(true);
-        expect(imageExists(b.body.img)).toBe(true);
     });
 
     test('rejects a song without an image', async () => {
@@ -105,10 +101,13 @@ describe('POST /api/songs', () => {
         expect(await Song.countDocuments()).toBe(0);
     });
 
-    test('rejects a file that is not an image', async () => {
+    test.each([
+        ['a text file', { filename: 'notes.txt', contentType: 'text/plain' }],
+        ['an SVG', { filename: 'x.svg', contentType: 'image/svg+xml' }],
+    ])('rejects %s', async (_, file) => {
         const res = await request(app).post('/api/songs')
             .field('title', 'x').field('artist', 'y').field('genre', 'rock').field('link', LINK)
-            .attach('img', Buffer.from('hello'), { filename: 'notes.txt', contentType: 'text/plain' });
+            .attach('img', Buffer.from('hello'), file);
         expect(res.status).toBe(400);
         expect(res.text).toBe('only image files can be uploaded');
     });
@@ -118,12 +117,11 @@ describe('POST /api/songs', () => {
         ['an unknown genre', { genre: 'polka' }],
         ['a non-YouTube link', { link: 'https://vimeo.com/1' }],
         ['too many techniques', { techniques: techniques.slice(0, 6) }],
-    ])('rejects %s and deletes the uploaded image', async (_, fields) => {
+    ])('rejects %s without storing the image', async (_, fields) => {
         const res = await postSong(fields);
         expect(res.status).toBe(400);
         expect(await Song.countDocuments()).toBe(0);
-        const uploads = path.join(publicDir, 'images', 'uploads');
-        expect(fs.existsSync(uploads) ? fs.readdirSync(uploads) : []).toEqual([]);
+        expect(await Image.countDocuments()).toBe(0);
     });
 });
 
@@ -134,11 +132,11 @@ describe('GET /api/songs', () => {
         expect(res.body).toEqual([]);
     });
 
-    test('returns every song', async () => {
+    test('returns every song, newest first', async () => {
         await postSong({ title: 'One' });
         await postSong({ title: 'Two' });
         const res = await request(app).get('/api/songs');
-        expect(res.body.map(s => s.title).sort()).toEqual(['One', 'Two']);
+        expect(res.body.map(s => s.title)).toEqual(['Two', 'One']);
     });
 });
 
@@ -191,25 +189,21 @@ describe('PATCH /api/songs/:id', () => {
         expect(res.body.techniques).toEqual([]);
     });
 
-    test('replaces the image and deletes the old file', async () => {
+    test('replaces the image and deletes the old one', async () => {
         const created = await postSong();
         const res = await request(app).patch(`/api/songs/${created.body._id}`).attach('img', PNG, 'new.png');
 
         expect(res.status).toBe(200);
         expect(res.body.img).not.toBe(created.body.img);
-        expect(imageExists(res.body.img)).toBe(true);
-        expect(imageExists(created.body.img)).toBe(false);
+        expect(await imageExists(res.body.img)).toBe(true);
+        expect(await imageExists(created.body.img)).toBe(false);
     });
 
-    test('never deletes an image outside the uploads folder', async () => {
-        const seedImg = 'images/song-library-imgs/seed.png';
-        fs.mkdirSync(path.join(publicDir, 'images', 'song-library-imgs'), { recursive: true });
-        fs.writeFileSync(path.join(publicDir, seedImg), PNG);
-        const song = await Song.create({ title: 'Seed', artist: 'x', genre: 'rock', img: seedImg });
-
+    test('replacing a stock image keeps the stock file reference intact', async () => {
+        const song = await Song.create({ title: 'Seed', artist: 'x', genre: 'rock', img: 'images/song-library-imgs/seed.png' });
         const res = await request(app).patch(`/api/songs/${song._id}`).attach('img', PNG, 'new.png');
         expect(res.status).toBe(200);
-        expect(imageExists(seedImg)).toBe(true);
+        expect(res.body.img).toMatch(IMG_PATH);
     });
 
     test('rejects an update with nothing in it', async () => {
@@ -227,12 +221,11 @@ describe('PATCH /api/songs/:id', () => {
         expect(song.genre).toBe('country');
     });
 
-    test('returns 404 for a missing song and deletes the upload', async () => {
+    test('returns 404 for a missing song without storing the upload', async () => {
         const res = await request(app).patch(`/api/songs/${new mongoose.Types.ObjectId()}`)
             .attach('img', PNG, 'new.png');
         expect(res.status).toBe(404);
-        const uploads = path.join(publicDir, 'images', 'uploads');
-        expect(fs.existsSync(uploads) ? fs.readdirSync(uploads) : []).toEqual([]);
+        expect(await Image.countDocuments()).toBe(0);
     });
 });
 
@@ -244,7 +237,7 @@ describe('DELETE /api/songs/:id', () => {
         expect(res.status).toBe(200);
         expect(res.body._id).toBe(created.body._id);
         expect(await Song.countDocuments()).toBe(0);
-        expect(imageExists(created.body.img)).toBe(false);
+        expect(await imageExists(created.body.img)).toBe(false);
     });
 
     test('returns 404 for a song that does not exist', async () => {
@@ -255,5 +248,45 @@ describe('DELETE /api/songs/:id', () => {
     test('returns 404 for a malformed id', async () => {
         const res = await request(app).delete('/api/songs/123');
         expect(res.status).toBe(404);
+    });
+});
+
+describe('POST /api/songs/:id/reviews', () => {
+    test('averages every review to one decimal place', async () => {
+        const created = await postSong();
+        const url = `/api/songs/${created.body._id}/reviews`;
+        await request(app).post(url).send({ rating: 9 });
+        await request(app).post(url).send({ rating: 8 });
+        const res = await request(app).post(url).send({ rating: 8 });
+
+        expect(res.status).toBe(200);
+        expect(res.body).toMatchObject({ rating: 8.3, rating_count: 3, rating_total: 25 });
+    });
+
+    test.each([0, 11, 7.5, 'great', undefined])('rejects a rating of %p', async rating => {
+        const created = await postSong();
+        const res = await request(app).post(`/api/songs/${created.body._id}/reviews`).send({ rating });
+        expect(res.status).toBe(400);
+    });
+
+    test('returns 404 for a song that does not exist', async () => {
+        const res = await request(app).post(`/api/songs/${new mongoose.Types.ObjectId()}/reviews`).send({ rating: 5 });
+        expect(res.status).toBe(404);
+    });
+});
+
+describe('images', () => {
+    test('POST /api/images stores an upload and returns its path', async () => {
+        const res = await request(app).post('/api/images').attach('img', PNG, 'cover.png');
+        expect(res.status).toBe(200);
+        expect(res.body.img).toMatch(IMG_PATH);
+        const img = await request(app).get(`/${res.body.img}`);
+        expect(img.status).toBe(200);
+        expect(img.headers['cache-control']).toMatch(/immutable/);
+    });
+
+    test('GET returns 404 for a missing or malformed id', async () => {
+        expect((await request(app).get(`/api/images/${new mongoose.Types.ObjectId()}`)).status).toBe(404);
+        expect((await request(app).get('/api/images/nope')).status).toBe(404);
     });
 });

@@ -6,6 +6,8 @@
   "scripts": {
     "test": "jest",
     "dev": "node --watch index",
+    "dev:memory": "node scripts/dev-memory.js",
+    "seed": "node scripts/seed.js",
     "start": "node index.js"
   },
   "repository": {

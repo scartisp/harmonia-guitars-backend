@@ -96,6 +96,11 @@ describe('normalizeSongBody', () => {
         expect(normalizeSongBody(body)).toEqual(body);
         expect(normalizeSongBody(body)).not.toBe(body);
     });
+
+    test('maps old misspelled technique names to the current ones', () => {
+        expect(normalizeSongBody({ techniques: ['legatto', 'bend'] })).toEqual({ techniques: ['legato', 'bend'] });
+        expect(normalizeSongBody({ techniques: 'tremelo picking' })).toEqual({ techniques: 'tremolo picking' });
+    });
 });
 
 describe('option lists', () => {

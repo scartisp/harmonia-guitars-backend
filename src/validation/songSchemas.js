@@ -1,12 +1,6 @@
 const Joi = require('joi');
 const getVideoId = require('../utils/getVideoId');
-
-//!temporary lists, will move into the database later
-const genres = ['rock', 'blues', 'country', 'funk', 'jazz', 'metal'];
-const techniques = [...new Set(['strumming', 'dead note', 'open chord', 'hammer on',
-    'pull off', 'sweep picking', 'bend', 'tremelo picking', 'legatto', 'syncopation',
-    'staccoto', 'hybrid picking', 'palm muting', 'power chord', 'sliding', 'finger picking',
-    'thumping', 'string skipping', 'vibrato'])];
+const { genres, techniques, techniqueAliases } = require('../data/catalog');
 
 const MAX_TECHNIQUES = 5;
 
@@ -33,11 +27,16 @@ const postSongSchema = Joi.object({
 
 const patchSongSchema = Joi.object(songFields);
 
-// The edit form sends techniques='' when every technique was removed.
-// Turn that into an empty list so it clears the song's techniques instead of failing validation.
+const fixTechniqueName = name => techniqueAliases[name] ?? name;
+
+// The edit form sends techniques='' when every technique was removed: turn that
+// into an empty list so it clears them instead of failing validation.
+// Old misspelled technique names are mapped to the current ones.
 const normalizeSongBody = body => {
     const normalized = { ...body };
     if (normalized.techniques === '') normalized.techniques = [];
+    else if (Array.isArray(normalized.techniques)) normalized.techniques = normalized.techniques.map(fixTechniqueName);
+    else if (typeof normalized.techniques === 'string') normalized.techniques = fixTechniqueName(normalized.techniques);
     return normalized;
 };
 
