@@ -184,6 +184,23 @@ describe('seed', () => {
     });
 });
 
+describe('stock images', () => {
+    test('every stock song and schedule points at an image that ships with the server', async () => {
+        const fs = require('fs');
+        const path = require('path');
+        await seed();
+        const docs = [...await Song.find({ stock: true }), ...await Schedule.find({ stock: true })];
+        const missing = docs.map(d => d.img).filter(img => !fs.existsSync(path.join(__dirname, '..', 'public', img)));
+        expect(missing).toEqual([]);
+    });
+
+    test('every stock song has a video id', async () => {
+        await seed();
+        const withVideo = await Song.countDocuments({ stock: true, videoId: { $type: 'string' } });
+        expect(withVideo).toBe(stockSongs.length);
+    });
+});
+
 describe('migrate', () => {
     test('fixes songs saved by earlier versions', async () => {
         const raw = Song.collection;

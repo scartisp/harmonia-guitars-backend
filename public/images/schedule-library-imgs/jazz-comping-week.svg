@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760">
+<defs>
+<linearGradient id="jazzcompingweek-bg" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#3a2412"/>
+  <stop offset="1" stop-color="#7a4b1c"/>
+</linearGradient><linearGradient id="jazzcompingweek-body" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#c98a3c"/>
+  <stop offset="1" stop-color="#8a5420"/>
+</linearGradient>
+<pattern id="jazzcompingweek-grain" width="14" height="14" patternUnits="userSpaceOnUse">
+  <circle cx="2" cy="2" r="1" fill="#F6EEE3" opacity="0.05"/>
+  <circle cx="9" cy="9" r="0.8" fill="#F6EEE3" opacity="0.04"/>
+</pattern>
+<radialGradient id="jazzcompingweek-vignette" cx="50%" cy="50%" r="75%">
+  <stop offset="60%" stop-color="#000" stop-opacity="0"/>
+  <stop offset="100%" stop-color="#000" stop-opacity="0.45"/>
+</radialGradient>
+</defs>
+<rect width="1200" height="760" fill="url(#jazzcompingweek-bg)"/>
+<ellipse cx="840" cy="400" rx="430" ry="470" fill="url(#jazzcompingweek-body)" opacity="0.9"/>
+<ellipse cx="840" cy="400" rx="400" ry="440" fill="none" stroke="#F6EEE3" stroke-width="4" opacity="0.35"/>
+<path d="M760,150 C700,230 820,300 760,380 C700,460 820,540 760,640" stroke="#2a170a" stroke-width="30" fill="none" stroke-linecap="round"/>
+<circle cx="760" cy="150" r="22" fill="#2a170a"/><circle cx="760" cy="640" r="22" fill="#2a170a"/>
+<path d="M960,150 C1020,230 900,300 960,380 C1020,460 900,540 960,640" stroke="#2a170a" stroke-width="30" fill="none" stroke-linecap="round"/>
+<circle cx="960" cy="150" r="22" fill="#2a170a"/><circle cx="960" cy="640" r="22" fill="#2a170a"/>
+<line x1="60" y1="250" x2="560" y2="250" stroke="#F6EEE3" stroke-width="3" opacity="0.75"/>
+<line x1="60" y1="284" x2="560" y2="284" stroke="#F6EEE3" stroke-width="3" opacity="0.75"/>
+<line x1="60" y1="318" x2="560" y2="318" stroke="#F6EEE3" stroke-width="3" opacity="0.75"/>
+<line x1="60" y1="352" x2="560" y2="352" stroke="#F6EEE3" stroke-width="3" opacity="0.75"/>
+<line x1="60" y1="386" x2="560" y2="386" stroke="#F6EEE3" stroke-width="3" opacity="0.75"/>
+<ellipse cx="150" cy="318" rx="20" ry="14" transform="rotate(-20 150 318)" fill="#FF972A"/><line x1="168" y1="314" x2="168" y2="208" stroke="#FF972A" stroke-width="5"/>
+<ellipse cx="240" cy="284" rx="20" ry="14" transform="rotate(-20 240 284)" fill="#FF972A"/><line x1="258" y1="280" x2="258" y2="174" stroke="#FF972A" stroke-width="5"/>
+<ellipse cx="330" cy="352" rx="20" ry="14" transform="rotate(-20 330 352)" fill="#FF972A"/><line x1="348" y1="348" x2="348" y2="242" stroke="#FF972A" stroke-width="5"/>
+<ellipse cx="420" cy="301" rx="20" ry="14" transform="rotate(-20 420 301)" fill="#FF972A"/><line x1="438" y1="297" x2="438" y2="191" stroke="#FF972A" stroke-width="5"/>
+<ellipse cx="500" cy="267" rx="20" ry="14" transform="rotate(-20 500 267)" fill="#FF972A"/><line x1="518" y1="263" x2="518" y2="157" stroke="#FF972A" stroke-width="5"/>
+<path d="M168,174 C250,150 330,150 438,190" stroke="#FF972A" stroke-width="5" fill="none" opacity="0.8"/>
+<rect width="1200" height="760" fill="url(#jazzcompingweek-grain)"/>
+<rect width="1200" height="760" fill="url(#jazzcompingweek-vignette)"/>
+</svg>

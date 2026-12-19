@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760">
+<defs>
+<linearGradient id="funkgroovedaily-bg" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#2b0f45"/>
+  <stop offset="0.5" stop-color="#5a1a6e"/>
+  <stop offset="1" stop-color="#a3246e"/>
+</linearGradient><filter id="funkgroovedaily-glow" x="-50%" y="-50%" width="200%" height="200%">
+  <feGaussianBlur stdDeviation="9" result="b"/>
+  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter>
+<pattern id="funkgroovedaily-grain" width="14" height="14" patternUnits="userSpaceOnUse">
+  <circle cx="2" cy="2" r="1" fill="#F6EEE3" opacity="0.05"/>
+  <circle cx="9" cy="9" r="0.8" fill="#F6EEE3" opacity="0.04"/>
+</pattern>
+<radialGradient id="funkgroovedaily-vignette" cx="50%" cy="50%" r="75%">
+  <stop offset="60%" stop-color="#000" stop-opacity="0"/>
+  <stop offset="100%" stop-color="#000" stop-opacity="0.45"/>
+</radialGradient>
+</defs>
+<rect width="1200" height="760" fill="url(#funkgroovedaily-bg)"/>
+<circle cx="1050" cy="120" r="240" fill="#FF972A" opacity="0.13"/>
+<circle cx="120" cy="680" r="180" fill="#F6EEE3" opacity="0.07"/>
+<rect x="110" y="210" width="50" height="90" rx="10" fill="none" stroke="#F6EEE3" stroke-width="3" opacity="0.6"/><path d="M123,242 l24,26 M147,242 l-24,26" stroke="#F6EEE3" stroke-width="4" stroke-linecap="round"/>
+<rect x="173" y="210" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="236" y="210" width="50" height="90" rx="10" fill="none" stroke="#F6EEE3" stroke-width="3" opacity="0.6"/><path d="M249,242 l24,26 M273,242 l-24,26" stroke="#F6EEE3" stroke-width="4" stroke-linecap="round"/>
+<rect x="299" y="210" width="50" height="90" rx="10" fill="#FF972A" filter="url(#funkgroovedaily-glow)"/>
+<rect x="362" y="210" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="425" y="210" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="488" y="210" width="50" height="90" rx="10" fill="none" stroke="#F6EEE3" stroke-width="3" opacity="0.6"/><path d="M501,242 l24,26 M525,242 l-24,26" stroke="#F6EEE3" stroke-width="4" stroke-linecap="round"/>
+<rect x="551" y="210" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="614" y="210" width="50" height="90" rx="10" fill="#FF972A" filter="url(#funkgroovedaily-glow)"/>
+<rect x="677" y="210" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="740" y="210" width="50" height="90" rx="10" fill="none" stroke="#F6EEE3" stroke-width="3" opacity="0.6"/><path d="M753,242 l24,26 M777,242 l-24,26" stroke="#F6EEE3" stroke-width="4" stroke-linecap="round"/>
+<rect x="803" y="210" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="866" y="210" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="929" y="210" width="50" height="90" rx="10" fill="#FF972A" filter="url(#funkgroovedaily-glow)"/>
+<rect x="992" y="210" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="1055" y="210" width="50" height="90" rx="10" fill="none" stroke="#F6EEE3" stroke-width="3" opacity="0.6"/><path d="M1068,242 l24,26 M1092,242 l-24,26" stroke="#F6EEE3" stroke-width="4" stroke-linecap="round"/>
+<rect x="110" y="340" width="50" height="90" rx="10" fill="#FF972A" filter="url(#funkgroovedaily-glow)"/>
+<rect x="173" y="340" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="236" y="340" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="299" y="340" width="50" height="90" rx="10" fill="none" stroke="#F6EEE3" stroke-width="3" opacity="0.6"/><path d="M312,372 l24,26 M336,372 l-24,26" stroke="#F6EEE3" stroke-width="4" stroke-linecap="round"/>
+<rect x="362" y="340" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="425" y="340" width="50" height="90" rx="10" fill="#FF972A" filter="url(#funkgroovedaily-glow)"/>
+<rect x="488" y="340" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="551" y="340" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="614" y="340" width="50" height="90" rx="10" fill="none" stroke="#F6EEE3" stroke-width="3" opacity="0.6"/><path d="M627,372 l24,26 M651,372 l-24,26" stroke="#F6EEE3" stroke-width="4" stroke-linecap="round"/>
+<rect x="677" y="340" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="740" y="340" width="50" height="90" rx="10" fill="#FF972A" filter="url(#funkgroovedaily-glow)"/>
+<rect x="803" y="340" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="866" y="340" width="50" height="90" rx="10" fill="#FF972A" filter="url(#funkgroovedaily-glow)"/>
+<rect x="929" y="340" width="50" height="90" rx="10" fill="none" stroke="#F6EEE3" stroke-width="3" opacity="0.6"/><path d="M942,372 l24,26 M966,372 l-24,26" stroke="#F6EEE3" stroke-width="4" stroke-linecap="round"/>
+<rect x="992" y="340" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="1055" y="340" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="110" y="470" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="173" y="470" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="236" y="470" width="50" height="90" rx="10" fill="#FF972A" filter="url(#funkgroovedaily-glow)"/>
+<rect x="299" y="470" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="362" y="470" width="50" height="90" rx="10" fill="none" stroke="#F6EEE3" stroke-width="3" opacity="0.6"/><path d="M375,502 l24,26 M399,502 l-24,26" stroke="#F6EEE3" stroke-width="4" stroke-linecap="round"/>
+<rect x="425" y="470" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="488" y="470" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="551" y="470" width="50" height="90" rx="10" fill="#FF972A" filter="url(#funkgroovedaily-glow)"/>
+<rect x="614" y="470" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="677" y="470" width="50" height="90" rx="10" fill="none" stroke="#F6EEE3" stroke-width="3" opacity="0.6"/><path d="M690,502 l24,26 M714,502 l-24,26" stroke="#F6EEE3" stroke-width="4" stroke-linecap="round"/>
+<rect x="740" y="470" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="803" y="470" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="866" y="470" width="50" height="90" rx="10" fill="#FF972A" filter="url(#funkgroovedaily-glow)"/>
+<rect x="929" y="470" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="992" y="470" width="50" height="90" rx="10" fill="#F6EEE3" opacity="0.08"/>
+<rect x="1055" y="470" width="50" height="90" rx="10" fill="#FF972A" filter="url(#funkgroovedaily-glow)"/>
+<rect width="1200" height="760" fill="url(#funkgroovedaily-grain)"/>
+<rect width="1200" height="760" fill="url(#funkgroovedaily-vignette)"/>
+</svg>

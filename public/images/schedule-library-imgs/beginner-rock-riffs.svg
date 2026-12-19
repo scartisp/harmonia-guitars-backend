@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760">
+<defs>
+<linearGradient id="beginnerrockriffs-bg" x1="0" y1="0" x2="1" y2="1">
+  <stop offset="0" stop-color="#2a1030"/>
+  <stop offset="0.5" stop-color="#6b1520"/>
+  <stop offset="1" stop-color="#c1281f"/>
+</linearGradient><filter id="beginnerrockriffs-glow" x="-50%" y="-50%" width="200%" height="200%">
+  <feGaussianBlur stdDeviation="10" result="b"/>
+  <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+</filter><radialGradient id="beginnerrockriffs-cone"><stop offset="0" stop-color="#3a3a46"/><stop offset="0.7" stop-color="#15151c"/><stop offset="1" stop-color="#0b0b10"/></radialGradient>
+<pattern id="beginnerrockriffs-grain" width="14" height="14" patternUnits="userSpaceOnUse">
+  <circle cx="2" cy="2" r="1" fill="#F6EEE3" opacity="0.05"/>
+  <circle cx="9" cy="9" r="0.8" fill="#F6EEE3" opacity="0.04"/>
+</pattern>
+<radialGradient id="beginnerrockriffs-vignette" cx="50%" cy="50%" r="75%">
+  <stop offset="60%" stop-color="#000" stop-opacity="0"/>
+  <stop offset="100%" stop-color="#000" stop-opacity="0.45"/>
+</radialGradient>
+</defs>
+<rect width="1200" height="760" fill="url(#beginnerrockriffs-bg)"/>
+<rect x="700" y="60" width="440" height="440" rx="30" fill="#111118" stroke="#F6EEE3" stroke-width="4" opacity="0.95"/>
+<circle cx="920" cy="280" r="180" fill="url(#beginnerrockriffs-cone)"/>
+<circle cx="920" cy="280" r="150" fill="none" stroke="#F6EEE3" stroke-width="2" opacity="0.15"/><circle cx="920" cy="280" r="120" fill="none" stroke="#F6EEE3" stroke-width="2" opacity="0.15"/><circle cx="920" cy="280" r="90" fill="none" stroke="#F6EEE3" stroke-width="2" opacity="0.15"/>
+<circle cx="920" cy="280" r="46" fill="#22222c" stroke="#FF972A" stroke-width="4"/>
+<g opacity="1"><rect x="-40" y="420" width="860" height="260" rx="10" fill="#241a16"/><rect x="64.5" y="420" width="6" height="260" fill="#c9c2b8" opacity="0.8"/><rect x="172" y="420" width="6" height="260" fill="#c9c2b8" opacity="0.8"/><rect x="279.5" y="420" width="6" height="260" fill="#c9c2b8" opacity="0.8"/><rect x="387" y="420" width="6" height="260" fill="#c9c2b8" opacity="0.8"/><rect x="494.5" y="420" width="6" height="260" fill="#c9c2b8" opacity="0.8"/><rect x="602" y="420" width="6" height="260" fill="#c9c2b8" opacity="0.8"/><rect x="709.5" y="420" width="6" height="260" fill="#c9c2b8" opacity="0.8"/><circle cx="228.75" cy="550" r="11.7" fill="#F6EEE3" opacity="0.55"/><circle cx="443.75" cy="550" r="11.7" fill="#F6EEE3" opacity="0.55"/><circle cx="658.75" cy="550" r="11.7" fill="#F6EEE3" opacity="0.55"/><line x1="-40" y1="440.8" x2="820" y2="440.8" stroke="#e8e2d6" stroke-width="1.6" opacity="0.9"/><line x1="-40" y1="484.48" x2="820" y2="484.48" stroke="#e8e2d6" stroke-width="2.3" opacity="0.9"/><line x1="-40" y1="528.16" x2="820" y2="528.16" stroke="#e8e2d6" stroke-width="3" opacity="0.9"/><line x1="-40" y1="571.84" x2="820" y2="571.84" stroke="#e8e2d6" stroke-width="3.6999999999999997" opacity="0.9"/><line x1="-40" y1="615.52" x2="820" y2="615.52" stroke="#e8e2d6" stroke-width="4.4" opacity="0.9"/><line x1="-40" y1="659.2" x2="820" y2="659.2" stroke="#e8e2d6" stroke-width="5.1" opacity="0.9"/></g>
+<path d="M228.75,659.2 L443.75,615.52 L443.75,571.84" stroke="#FF972A" stroke-width="6" fill="none" opacity="0.7"/>
+<circle cx="228.75" cy="659.2" r="18" fill="#FF972A" filter="url(#beginnerrockriffs-glow)"/>
+<circle cx="443.75" cy="615.52" r="18" fill="#FF972A" filter="url(#beginnerrockriffs-glow)"/>
+<circle cx="443.75" cy="571.84" r="18" fill="#FF972A" filter="url(#beginnerrockriffs-glow)"/>
+<rect width="1200" height="760" fill="url(#beginnerrockriffs-grain)"/>
+<rect width="1200" height="760" fill="url(#beginnerrockriffs-vignette)"/>
+</svg>

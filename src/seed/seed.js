@@ -3,15 +3,17 @@ const Song = require('../models/song');
 const Schedule = require('../models/schedule');
 const { techniques } = require('../data/catalog');
 const { postScheduleSchema } = require('../validation/scheduleSchemas');
+const getVideoId = require('../utils/getVideoId');
 
-const SONG_IMG = 'images/song-library-imgs/blackwater-park.jpg';
-const SCHEDULE_IMG = 'images/schedule-library-imgs/beginner.png';
+const SONG_IMG_DIR = 'images/song-library-imgs/';
+// songs without their own cover yet use this one
+const DEFAULT_SONG_IMG = SONG_IMG_DIR + 'blackwater-park.jpg';
+const SCHEDULE_IMG_DIR = 'images/schedule-library-imgs/';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const daysAgo = n => new Date(Date.now() - n * DAY_MS);
 
 // [title, artist, genre, techniques, rating, number of reviews, added how many days ago]
-// Stock songs have no video id: the app links them to a YouTube search instead.
 const stockSongs = [
     ['Blackwater Park', 'Opeth', 'metal', ['palm muting', 'tremolo picking', 'legato', 'power chord'], 9.4, 12, 200],
     ['The Leper Affinity', 'Opeth', 'metal', ['palm muting', 'legato', 'sweep picking', 'syncopation', 'string skipping'], 9.1, 8, 180],
@@ -40,6 +42,37 @@ const stockSongs = [
     ['Four on Six', 'Wes Montgomery', 'jazz', ['legato', 'syncopation', 'hybrid picking'], 9.2, 4, 35],
     ['Donna Lee', 'Charlie Parker', 'jazz', ['sweep picking', 'legato', 'string skipping'], 0, 0, 6],
 ];
+
+// cover (in public/images/song-library-imgs) and YouTube link for each stock song.
+// A song missing here uses the default cover; without a link the app offers a YouTube search.
+const songMedia = {
+    'Blackwater Park': ['blackwater-park.jpg', 'https://youtu.be/j4xCb_OU_lM'],
+    'The Leper Affinity': ['leper-img.png', 'https://youtu.be/nKpIwX2P118'],
+    'Wish You Were Here': ['wish-you-were-here.webp', 'https://youtu.be/K6qj09OHvjw'],
+    'Ghost of Perdition': ['ghost-of-perdition.jpg', 'https://youtu.be/MDBykpSXsSE'],
+    'Crossroads': ['crossroads.jpg', 'https://youtu.be/PE9HvSdcaL4'],
+    'Country Boy': ['country-boy.jpg', 'https://youtu.be/k9_cY2NxawQ'],
+    'Cissy Strut': ['cissy-strut.jpg', 'https://youtu.be/MXI5Nuz6OHg'],
+    'Donna Lee': ['donna-lee.jpg', 'https://youtu.be/02apSoxB7B4'],
+    'Jolene': ['jolene.jpg', 'https://youtu.be/Ixrje2rXLMA'],
+    'Back in Black': ['back-in-black.jpg', 'https://youtu.be/pAgnJDJN4VA'],
+    'Give It Away': ['give-it-away.jpg', 'https://youtu.be/Mr_uHJPUlO8'],
+    'Holy Wars... The Punishment Due': ['holy-wars.jpg', 'https://youtu.be/9d4ui9q7eDM'],
+    'Four on Six': ['four-on-six.jpg', 'https://youtu.be/MBM7R9IgoTg'],
+    'Folsom Prison Blues': ['folsom-prison-blues.jpg', 'https://youtu.be/AeZRYhLDLeU'],
+    'Take Five': ['take-five.jpg', 'https://youtu.be/ryA6eHZNnXY'],
+    'Red House': ['red-house.jpg', 'https://youtu.be/_whI9m0SFys'],
+    'Thank You (Falettinme Be Mice Elf Agin)': ['thank-you.jpg', 'https://youtu.be/-T9vmaTI2LE'],
+    'Pride and Joy': ['pride-and-joy.jpg', 'https://youtu.be/I3MTGhRC82s'],
+    "Sweet Child O' Mine": ['sweet-child-o-mine.jpg', 'https://youtu.be/1w7OgIMMRc4'],
+    'Superstition': ['superstition.jpg', 'https://youtu.be/ftdZ363R9kQ'],
+    'Autumn Leaves': ['autumn-leaves.png', 'https://youtu.be/-Ep55S2R8ik'],
+    'Ring of Fire': ['ring-of-fire-single.jpg', 'https://youtu.be/1Osyw6Svv8U'],
+    'The Thrill Is Gone': ['the-thrill-is-gone.jpg', 'https://youtu.be/oica5jG7FpU'],
+    'Master of Puppets': ['master-of-puppets.jpg', 'https://youtu.be/E0ozmU9cJDg'],
+    'Smoke on the Water': ['smoke-on-the-water.jpg', 'https://youtu.be/dkRi0jJOFmo'],
+    'Stairway to Heaven': ['stairway-to-heaven.jpg', 'https://youtu.be/QkF3oxziUI4'],
+};
 
 // day entries are [day, ...items]; an item is [technique or song title, minutes]
 const stockSchedules = [
@@ -141,14 +174,25 @@ const stockSchedules = [
 
 const isoDate = date => date.toISOString().slice(0, 10);
 
+const songVideoId = title => {
+    const link = songMedia[title]?.[1];
+    if (!link) return null;
+    const id = getVideoId(link);
+    if (!id) throw new Error(`stock song "${title}" has an invalid YouTube link`);
+    return id;
+};
+
 const buildSongs = () => stockSongs.map(([title, artist, genre, techniques, rating, count, age]) => ({
     title, artist, genre, techniques,
-    img: SONG_IMG,
+    img: songMedia[title] ? SONG_IMG_DIR + songMedia[title][0] : DEFAULT_SONG_IMG,
     rating, rating_count: count, rating_total: Math.round(rating * count * 10) / 10,
-    videoId: null,
+    videoId: songVideoId(title),
     stock: true,
     createdAt: daysAgo(age), updatedAt: daysAgo(age),
 }));
+
+// 'Country Chicken Pickin'' -> 'country-chicken-pickin.svg' in public/images/schedule-library-imgs
+const scheduleCover = title => `${SCHEDULE_IMG_DIR}${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.svg`;
 
 const buildSchedule = (s, songsByTitle) => {
     let n = 0;
@@ -166,7 +210,7 @@ const buildSchedule = (s, songsByTitle) => {
         }),
     }));
     return {
-        title: s.title, description: s.description, img: SCHEDULE_IMG, level: s.level, focus: s.focus,
+        title: s.title, description: s.description, img: scheduleCover(s.title), level: s.level, focus: s.focus,
         days,
         goals: s.goals.map(([title, inDays]) => ({ id: id(), title, target: isoDate(new Date(Date.now() + inDays * DAY_MS)) })),
         published: true,
@@ -200,4 +244,4 @@ const seed = async () => {
     return { songs: songs.length, schedules: schedules.length };
 };
 
-module.exports = { seed, stockSongs, stockSchedules };
+module.exports = { seed, stockSongs, stockSchedules, songMedia, scheduleCover };
