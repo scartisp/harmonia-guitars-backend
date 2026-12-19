@@ -55,7 +55,7 @@ const songMedia = {
     'Cissy Strut': ['cissy-strut.jpg', 'https://youtu.be/MXI5Nuz6OHg'],
     'Donna Lee': ['donna-lee.jpg', 'https://youtu.be/02apSoxB7B4'],
     'Jolene': ['jolene.jpg', 'https://youtu.be/Ixrje2rXLMA'],
-    'Back in Black': ['back-in-black.jpg', 'https://youtu.be/pAgnJDJN4VA'],
+    'Back in Black': ['back-in-black-wide.jpg', 'https://youtu.be/pAgnJDJN4VA'],
     'Give It Away': ['give-it-away.jpg', 'https://youtu.be/Mr_uHJPUlO8'],
     'Holy Wars... The Punishment Due': ['holy-wars.jpg', 'https://youtu.be/9d4ui9q7eDM'],
     'Four on Six': ['four-on-six.jpg', 'https://youtu.be/MBM7R9IgoTg'],
