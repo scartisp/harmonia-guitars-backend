@@ -202,6 +202,24 @@ describe('stock images', () => {
 });
 
 describe('migrate', () => {
+    test('upgrades only original stock schedule covers and preserves edit times', async () => {
+        const oldImg = 'images/schedule-library-imgs/country-chicken-pickin.svg';
+        const customImg = 'api/images/0123456789abcdef01234567';
+        const [original, custom, user] = await Schedule.insertMany([
+            { stock: true, img: oldImg },
+            { stock: true, img: customImg },
+            { stock: false, img: oldImg },
+        ]);
+        await migrate();
+        await migrate();
+        expect(await Schedule.findById(original._id)).toMatchObject({
+            img: 'images/schedule-library-imgs/country-chicken-pickin.webp',
+            updatedAt: original.updatedAt,
+        });
+        expect((await Schedule.findById(custom._id)).img).toBe(customImg);
+        expect((await Schedule.findById(user._id)).img).toBe(oldImg);
+    });
+
     test('fixes songs saved by earlier versions', async () => {
         const raw = Song.collection;
         await raw.insertMany([

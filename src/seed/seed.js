@@ -191,8 +191,8 @@ const buildSongs = () => stockSongs.map(([title, artist, genre, techniques, rati
     createdAt: daysAgo(age), updatedAt: daysAgo(age),
 }));
 
-// 'Country Chicken Pickin'' -> 'country-chicken-pickin.svg' in public/images/schedule-library-imgs
-const scheduleCover = title => `${SCHEDULE_IMG_DIR}${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.svg`;
+// "Country Chicken Pickin'" -> "country-chicken-pickin.webp"
+const scheduleCover = title => `${SCHEDULE_IMG_DIR}${title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.webp`;
 
 const buildSchedule = (s, songsByTitle) => {
     let n = 0;

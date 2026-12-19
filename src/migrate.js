@@ -1,7 +1,9 @@
 const Song = require('./models/song');
+const Schedule = require('./models/schedule');
+const { stockSchedules, scheduleCover } = require('./seed/seed');
 const { techniqueAliases } = require('./data/catalog');
 
-// Brings songs saved by earlier versions up to date. Safe to run on every start:
+// Brings records saved by earlier versions up to date. Safe to run on every start:
 // each step only touches documents that still need it.
 const migrate = async () => {
     // earlier versions created songs with rating '10' and no reviews
@@ -24,6 +26,18 @@ const migrate = async () => {
         [{ $set: { createdAt: { $toDate: '$_id' }, updatedAt: { $toDate: '$_id' } } }],
         { updatePipeline: true, timestamps: false }
     );
+
+    // Only replace the original stock covers. Keep custom images and edit times.
+    await Schedule.bulkWrite(stockSchedules.map(({ title }) => {
+        const img = scheduleCover(title);
+        return {
+            updateMany: {
+                filter: { stock: true, img: img.replace(/\.webp$/, '.svg') },
+                update: { $set: { img } },
+                timestamps: false,
+            },
+        };
+    }));
 };
 
 module.exports = { migrate };
